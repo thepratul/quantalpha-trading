@@ -21,8 +21,8 @@ from pydantic import BaseModel, Field
 import sqlite3
 import json
 
-# Add project root to path
-sys.path.insert(0, str(Path(__file__).parent))
+# Add trading_bot parent directory to path
+sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from config.settings import Config, BacktestConfig
 from data.loaders import DataLoader, OHLCV
@@ -388,9 +388,9 @@ app.add_middleware(
 )
 
 # ============ API Endpoints ============
-@app.get("/")
-async def root():
-    """API health check"""
+@app.get("/health")
+async def health_check():
+    """Health check endpoint for Render"""
     return {"status": "ok", "service": "QuantAlpha Web API"}
 
 @app.get("/api/backtests")
