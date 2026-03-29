@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: quantalpha-backend
+    runtime: python
+    buildCommand: |
+      python -m pip install --upgrade pip
+      pip install -r requirements.txt
+    startCommand: python main.py
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: 1
+      - key: PORT
+        value: 8000
+    disk:
+      name: data
+      mountPath: /opt/render/project/src/data
+      sizeGB: 1

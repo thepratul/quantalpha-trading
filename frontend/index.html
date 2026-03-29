@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuantAlpha Trading Bot - Web Interface</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Plotly.js -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-chart-line me-2"></i>QuantAlpha Trading Bot
+            </a>
+            <span class="navbar-text">
+                Professional Algorithmic Trading Platform
+            </span>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-3">
+        <div class="row">
+            <!-- Sidebar - Configuration -->
+            <div class="col-lg-4 col-xl-3">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-cog me-2"></i>Backtest Configuration</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="backtestForm">
+                            <!-- Symbol & Time -->
+                            <div class="mb-3">
+                                <label class="form-label">Symbol</label>
+                                <input type="text" class="form-control" name="symbol" value="BTC/USDT" placeholder="e.g., BTC/USDT, AAPL">
+                                <div class="form-text">Yahoo Finance or CCXT symbols</div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <label class="form-label">Start Date</label>
+                                    <input type="date" class="form-control" name="start_date" value="2024-01-01">
+                                </div>
+                                <div class="col">
+                                    <label class="form-label">End Date</label>
+                                    <input type="date" class="form-control" name="end_date" value="2024-12-31">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Timeframe</label>
+                                <select class="form-select" name="timeframe">
+                                    <option value="1m">1 minute</option>
+                                    <option value="5m">5 minutes</option>
+                                    <option value="15m">15 minutes</option>
+                                    <option value="1h" selected>1 hour</option>
+                                    <option value="4h">4 hours</option>
+                                    <option value="1d">1 day</option>
+                                </select>
+                            </div>
+
+                            <hr>
+                            <h6><i class="fas fa-sliders-h me-1"></i>Strategy Weights</h6>
+                            <div class="mb-3">
+                                <label class="form-label">Volume Profile</label>
+                                <input type="range" class="form-range" name="weight_volume_profile"
+                                       min="0" max="1" step="0.05" value="0.20">
+                                <small class="text-muted" id="val-weight_volume_profile">20%</small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Orderflow</label>
+                                <input type="range" class="form-range" name="weight_orderflow"
+                                       min="0" max="1" step="0.05" value="0.25">
+                                <small class="text-muted" id="val-weight_orderflow">25%</small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Fair Value Gap</label>
+                                <input type="range" class="form-range" name="weight_fvg"
+                                       min="0" max="1" step="0.05" value="0.15">
+                                <small class="text-muted" id="val-weight_fvg">15%</small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Technical Analysis</label>
+                                <input type="range" class="form-range" name="weight_technical"
+                                       min="0" max="1" step="0.05" value="0.20">
+                                <small class="text-muted" id="val-weight_technical">20%</small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">ML Patterns</label>
+                                <input type="range" class="form-range" name="weight_ml_patterns"
+                                       min="0" max="1" step="0.05" value="0.10">
+                                <small class="text-muted" id="val-weight_ml_patterns">10%</small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">News Sentiment</label>
+                                <input type="range" class="form-range" name="weight_news"
+                                       min="0" max="1" step="0.05" value="0.10">
+                                <small class="text-muted" id="val-weight_news">10%</small>
+                            </div>
+
+                            <div class="mb-3">
+                                <small class="text-muted" id="total-weight">Total: 100%</small>
+                            </div>
+
+                            <hr>
+                            <h6><i class="fas fa-shield-alt me-1"></i>Risk Management</h6>
+
+                            <div class="mb-3">
+                                <label class="form-label">Max Position Size (% of equity)</label>
+                                <input type="number" class="form-control" name="max_position_size_pct"
+                                       min="0.01" max="0.1" step="0.01" value="0.02">
+                                <small class="text-muted">2% per trade (typical)</small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Max Drawdown Limit (%)</label>
+                                <input type="number" class="form-control" name="max_drawdown_pct"
+                                       min="0.05" max="0.5" step="0.05" value="0.15">
+                            </div>
+
+                            <hr>
+                            <h6><i class="fas fa-coins me-1"></i>Backtest Settings</h6>
+
+                            <div class="mb-3">
+                                <label class="form-label">Initial Capital ($)</label>
+                                <input type="number" class="form-control" name="initial_capital" value="10000">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Commission</label>
+                                <input type="number" class="form-control" name="commission"
+                                       min="0" max="0.05" step="0.0001" value="0.001">
+                                <small class="text-muted">0.1% typical for crypto</small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Slippage</label>
+                                <input type="number" class="form-control" name="slippage"
+                                       min="0" max="0.01" step="0.0001" value="0.0005">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Spread</label>
+                                <input type="number" class="form-control" name="spread"
+                                       min="0" max="0.01" step="0.0001" value="0.0002">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Backtest Name</label>
+                                <input type="text" class="form-control" name="name"
+                                       placeholder="e.g., BTC 2024 Bull Market">
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100" id="submitBtn">
+                                <i class="fas fa-play me-1"></i>Run Backtest
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Previous Backtests -->
+                <div class="card mt-3">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="fas fa-history me-2"></i>Previous Backtests</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush" id="backtestList">
+                            <!-- Will be populated by JS -->
+                        </div>
+                    </div>
+                    <div class="card-footer text-center">
+                        <button class="btn btn-sm btn-outline-secondary" id="compareBtn" disabled onclick="compareSelected()">
+                            <i class="fas fa-columns me-1"></i>Compare Selected
+                        </button>
+                        <small class="text-muted ms-2" id="compareStatus"></small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="col-lg-8 col-xl-9">
+                <!-- Progress Panel -->
+                <div class="card" id="progressCard" style="display: none;">
+                    <div class="card-body">
+                        <h5><i class="fas fa-spinner fa-spin me-2"></i><span id="progressTitle">Running Backtest</span></h5>
+                        <div class="progress mb-2" style="height: 25px;">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated"
+                                 id="progressBar" role="progressbar" style="width: 0%">
+                                0%
+                            </div>
+                        </div>
+                        <small class="text-muted" id="progressMessage">Initializing...</small>
+                    </div>
+                </div>
+
+                <!-- Results Dashboard -->
+                <div class="row" id="resultsDashboard" style="display: none;">
+                    <!-- Metrics Cards -->
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <div class="card bg-primary text-white h-100">
+                            <div class="card-body text-center">
+                                <h6 class="card-title">Total Return</h6>
+                                <h2 class="card-text display-4" id="metric-return">--</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <div class="card bg-success text-white h-100">
+                            <div class="card-body text-center">
+                                <h6 class="card-title">Sharpe Ratio</h6>
+                                <h2 class="card-text display-4" id="metric-sharpe">--</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <div class="card bg-warning text-dark h-100">
+                            <div class="card-body text-center">
+                                <h6 class="card-title">Max Drawdown</h6>
+                                <h2 class="card-text display-4" id="metric-drawdown">--</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <div class="card bg-info text-white h-100">
+                            <div class="card-body text-center">
+                                <h6 class="card-title">Win Rate</h6>
+                                <h2 class="card-text display-4" id="metric-winrate">--</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <div class="card bg-secondary text-white h-100">
+                            <div class="card-body text-center">
+                                <h6 class="card-title">Total Trades</h6>
+                                <h2 class="card-text display-4" id="metric-trades">--</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <div class="card bg-danger text-white h-100">
+                            <div class="card-body text-center">
+                                <h6 class="card-title">Profit Factor</h6>
+                                <h2 class="card-text display-4" id="metric-pf">--</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Tab Navigation -->
+                <div class="card mt-3" id="chartsCard" style="display: none;">
+                    <div class="card-header">
+                        <ul class="nav nav-tabs card-header-tabs" id="chartTabs">
+                            <li class="nav-item">
+                                <a class="nav-link active" data-chart="equity" href="#">
+                                    <i class="fas fa-chart-area me-1"></i>Equity Curve
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-chart="signals" href="#">
+                                    <i class="fas fa-chart-line me-1"></i>Signals
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-chart="drawdown" href="#">
+                                    <i class="fas fa-chart-bar me-1"></i>Drawdown
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-chart="trades" href="#">
+                                    <i class="fas fa-coins me-1"></i>Trades
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-chart="monthly" href="#">
+                                    <i class="fas fa-calendar me-1"></i>Monthly Returns
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="card-body">
+                        <div id="chartContainer" style="min-height: 500px;"></div>
+                    </div>
+                </div>
+
+                <!-- Export & Actions -->
+                <div class="card mt-3" id="actionsCard" style="display: none;">
+                    <div class="card-body">
+                        <div class="btn-group" role="group">
+                            <button class="btn btn-outline-primary" onclick="exportJSON()">
+                                <i class="fas fa-file-code me-1"></i>Export JSON
+                            </button>
+                            <button class="btn btn-outline-success" onclick="exportCSV()">
+                                <i class="fas fa-file-csv me-1"></i>Export CSV
+                            </button>
+                            <button class="btn btn-outline-info" onclick="generateReport()">
+                                <i class="fas fa-file-pdf me-1"></i>Generate Report
+                            </button>
+                            <button class="btn btn-outline-secondary" onclick="loadBacktest(taskId)">
+                                <i class="fas fa-redo me-1"></i>Reload
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comparison Mode -->
+                <div class="card mt-3" id="comparisonCard" style="display: none;">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="fas fa-columns me-2"></i>Comparison Mode</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Select backtests from the history to compare side-by-side.
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-striped" id="comparisonTable">
+                                <!-- Populated by JS -->
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center mt-4 mb-3 text-muted">
+        <small>QuantAlpha Trading Bot Web Interface | <i class="fas fa-graduation-cap"></i> Educational Purpose</small>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+┌─────────────────────────────────────────────────────────────┐
+│         QuantAlpha Trading Bot - Online Deployment         │
+│                                                             │
+│  FASTEST WAY TO GET ONLINE (10 minutes)                   │
+└─────────────────────────────────────────────────────────────┘
+
+STEP 1: Create GitHub Repository
+─────────────────────────────────────────────────────────────
+1. Go to https://github.com/new
+2. Name it: "quantalpha-trading"
+3. Don't add README, .gitignore, or license
+4. Click "Create repository"
+
+STEP 2: Upload Your Code
+─────────────────────────────────────────────────────────────
+Open Command Prompt in: C:\Users\r_mis\trading_bot\webapp
+
+Run these commands:
+
+  git init
+  git add .
+  git commit -m "Initial commit"
+  git remote add origin https://github.com/YOUR_USERNAME/quantalpha-trading.git
+  git branch -M main
+  git push -u origin main
+
+(Replace YOUR_USERNAME with your GitHub username)
+
+STEP 3: Deploy to Render.com
+─────────────────────────────────────────────────────────────
+1. Go to https://render.com/dashboard
+2. Click "New Web Service"
+3. Connect your GitHub account if not already
+4. Select the "quantalpha-trading" repository
+5. Configure:
+   • Name: quantalpha-trading (or anything)
+   • Environment: Python 3
+   • Build Command: pip install --upgrade pip && pip install -r requirements.txt
+   • Start Command: python unified_server.py
+   • Plan: Free
+6. Click "Create Web Service"
+
+STEP 4: Wait & Access
+─────────────────────────────────────────────────────────────
+• First deployment: 5-10 minutes
+• You'll get a URL: https://something.onrender.com
+• Open that URL in your browser!
+
+That's it! Your trading bot web app is online. 🚀
+
+─────────────────────────────────────────────────────────────
+IMPORTANT NOTES
+─────────────────────────────────────────────────────────────
+
+✓ Free tier limitations:
+  • Service sleeps after 15 minutes of inactivity
+  • First request after sleeping takes 30-60 seconds
+  • 750 hours/month limit (enough for 24/7 if you have 2 services)
+
+✓ Data persistence:
+  • Database stored in /tmp on Render (ephemeral)
+  • Data will be lost when service redeploys
+  • For production: upgrade to PostgreSQL (Render has free tier)
+
+✓ Domain:
+  • You get a free onrender.com subdomain
+  • Can add custom domain in Render dashboard (DNS config)
+
+✓ Need to update code?
+  • Push to GitHub → Render auto-deploys
+
+─────────────────────────────────────────────────────────────
+TROUBLESHOOTING
+─────────────────────────────────────────────────────────────
+
+Build fails?
+→ Check render.com logs for error
+→ Common: Missing requirements.txt, syntax errors
+
+App returns 502?
+→ Just deployed, still starting? Wait 60 seconds
+→ Check logs for "Uvicorn running on"
+
+No data loading?
+→ Internet connection required for Yahoo Finance/CCXT
+→ Some symbols may not be available
+
+Can't see previous backtests?
+→ SQLite DB is temporary. For persistence:
+  1. Add PostgreSQL on Render
+  2. Set DATABASE_URL environment variable
+  3. Modify code to use asyncpg
+
+─────────────────────────────────────────────────────────────
+ALTERNATIVE: SPLIT DEPLOYMENT
+─────────────────────────────────────────────────────────────
+
+Frontend on Netlify + Backend on Render:
+
+1. Deploy backend to Render (as above)
+2. Deploy frontend/ folder to Netlify:
+   • Create new GitHub repo with just frontend/
+   • Deploy to Netlify (drag & drop folder works)
+3. Edit frontend/app.js to point to your Render backend URL
+
+See DEPLOY.md for complete split deployment guide.
+
+─────────────────────────────────────────────────────────────
+
+Need help? Check DEPLOY.md for detailed instructions.

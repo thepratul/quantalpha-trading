@@ -1,0 +1,226 @@
+/* Custom Styles for QuantAlpha Web App */
+
+:root {
+    --primary-color: #0d6efd;
+    --success-color: #198754;
+    --warning-color: #ffc107;
+    --danger-color: #dc3545;
+    --info-color: #0dcaf0;
+    --dark-bg: #212529;
+}
+
+body {
+    background-color: #f8f9fa;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.3rem;
+}
+
+/* Cards */
+.card {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    border: none;
+}
+
+.card-header {
+    font-weight: 600;
+}
+
+/* Metric Cards */
+.card.bg-primary, .card.bg-success, .card.bg-warning, .card.bg-danger, .card.bg-info {
+    border: none;
+    transition: transform 0.2s;
+}
+
+.card.bg-primary:hover, .card.bg-success:hover, .card.bg-warning:hover,
+.card.bg-danger:hover, .card.bg-info:hover {
+    transform: translateY(-5px);
+}
+
+.card-text.display-4 {
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+/* Form Controls */
+.form-range::-webkit-slider-thumb {
+    background-color: var(--primary-color);
+}
+
+.form-range::-moz-range-thumb {
+    background-color: var(--primary-color);
+}
+
+textarea:focus, select:focus, input[type="text"]:focus, input[type="date"]:focus,
+input[type="number"]:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+/* Progress Bar */
+.progress {
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    transition: width 0.5s ease-in-out;
+}
+
+/* Chart Tabs */
+.nav-tabs .nav-link.active {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: white;
+    font-weight: 600;
+}
+
+.nav-tabs .nav-link {
+    color: #6c757d;
+}
+
+.nav-tabs .nav-link:hover {
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+/* Chart Container */
+#chartContainer {
+    width: 100%;
+    min-height: 500px;
+}
+
+/* Backtest List */
+.backtest-item {
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.backtest-item:hover {
+    background-color: #e9ecef;
+}
+
+.backtest-item.active {
+    background-color: #cfe2ff;
+    border-left: 4px solid var(--primary-color);
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    font-weight: 600;
+}
+
+.btn-primary:hover {
+    background-color: #0056b3;
+    border-color: #0056b3;
+}
+
+.btn-primary:disabled {
+    background-color: #6c757d;
+    border-color: #6c757d;
+}
+
+/* Status Badges */
+.status-pending {
+    background-color: var(--warning-color);
+    color: #000;
+}
+
+.status-running {
+    background-color: var(--info-color);
+    color: #000;
+}
+
+.status-completed {
+    background-color: var(--success-color);
+}
+
+.status-failed {
+    background-color: var(--danger-color);
+}
+
+/* Tooltips */
+[data-bs-toggle="tooltip"] {
+    cursor: help;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .card-text.display-4 {
+        font-size: 1.5rem;
+    }
+
+    #chartContainer {
+        min-height: 400px;
+    }
+
+    .nav-tabs .nav-link {
+        font-size: 0.9rem;
+        padding: 0.5rem 0.75rem;
+    }
+}
+
+/* Print styles */
+@media print {
+    .navbar, .card, .btn {
+        display: none;
+    }
+
+    #resultsDashboard {
+        display: block !important;
+    }
+
+    .card.bg-primary, .card.bg-success, .card.bg-warning,
+    .card.bg-danger, .card.bg-info {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+}
+
+/* Loading Spinner */
+.spinner-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 300px;
+}
+
+/* Comparison table */
+#comparisonTable th {
+    background-color: var(--dark-bg);
+    color: white;
+}
+
+#comparisonTable td:first-child {
+    font-weight: 600;
+}
+
+/* Scrollable table */
+.table-responsive {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
