@@ -1,34 +1,35 @@
-# QuantAlpha Trading Bot - Web App Dependencies
-# Install with: pip install -r requirements.txt
+# MINIMAL requirements - Only what's needed for basic backtest
+# Use this if full requirements fail or for quick testing
 
-# ============ Core ============
-fastapi==0.109.0
-uvicorn[standard]==0.27.0
-python-multipart==0.0.6
-pydantic==2.5.0
+# Core
+pandas>=2.0.0
+numpy>=1.24.0
+numba>=0.58.0
 
-# ============ Data & Analysis ============
-pandas==2.1.4
-numpy==1.24.3
-ta==0.11.0
-
-# ============ Machine Learning ============
-scikit-learn==1.3.2
-opencv-python==4.8.1.78
-Pillow==10.1.0
-
-# ============ Market Data ============
+# Data
 yfinance==0.2.28
-ccxt==4.1.44
+ccxt>=4.0.0
 
-# ============ Visualization ============
-matplotlib==3.8.2
-seaborn==0.13.0
-plotly==5.18.0
+# Indicators
+ta>=0.10.2
 
-# ============ Database ============
-sqlite3  # Built-in with Python
+# Plotting
+matplotlib>=3.7.0
+seaborn>=0.12.0
 
-# ============ Optional Enhancements ============
-# redis==5.0.1  # For distributed task queue (if scaling)
-# celery==5.3.4  # For advanced async task management
+# Utilities
+tqdm>=4.65.0
+pyyaml>=6.0
+click>=8.1.0
+joblib>=1.3.0
+
+# Backtesting
+backtrader>=1.9.0
+
+# Sentiment (lightweight)
+nltk>=3.8.0
+vaderSentiment>=3.3.2
+feedparser>=6.0.0
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+textblob>=0.17.0
